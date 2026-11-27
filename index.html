@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth Center — Challenge A (Hyderabad Attendee Growth) | Sapavath Sravani</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f1d36;
+      --navy-2: #1c3158;
+      --teal: #0d9488;
+      --teal-soft: #ecfdf5;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 16px 24px;
+      border-bottom: 4px solid var(--teal);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+    .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 18px 22px 44px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-12 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1024px) {
+      .grid-4, .grid-2, .grid-12 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); }
+    .card h3 { margin: 0 0 8px; font-size: 13.5px; color: var(--navy); }
+
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .kpi-val { font-size: 23px; font-weight: 800; margin: 4px 0; color: var(--navy); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .bar-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--teal); transition: width 0.25s ease; }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.danger { background: var(--red); }
+
+    .funnel-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 900px) { .funnel-row { grid-template-columns: repeat(2, 1fr); } }
+    .f-step { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .f-step .num { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .f-step .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .f-step .conv { font-size: 11px; color: var(--teal); font-weight: 700; margin-top: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; font-size: 11.5px; text-transform: uppercase; }
+    tr:hover td { background: #f8fafc; }
+    input, select {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    input.num-in { width: 88px; text-align: right; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-good { background: var(--teal-soft); color: var(--teal); }
+    .b-warn { background: var(--amber-soft); color: var(--amber); }
+    .b-bad { background: var(--red-soft); color: var(--red); }
+    .b-info { background: var(--blue-soft); color: var(--blue); }
+
+    .diag-item { padding: 9px 11px; border-radius: 8px; border-left: 4px solid var(--blue); background: #f8fafc; margin-bottom: 8px; font-size: 12.5px; }
+    .diag-item.good { border-left-color: var(--teal); background: var(--teal-soft); }
+    .diag-item.bad { border-left-color: var(--red); background: var(--red-soft); }
+    .diag-item.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+
+    .sim-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 900px) { .sim-controls { grid-template-columns: 1fr; } }
+    .sim-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+
+    /* Chatbot layout */
+    .chat-wrap { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 1024px) { .chat-wrap { grid-template-columns: 1fr; } }
+    .chat-log {
+      height: 430px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg { max-width: 90%; padding: 10px 13px; border-radius: 10px; font-size: 12.8px; white-space: pre-line; }
+    .msg.user { align-self: flex-end; background: var(--navy); color: #fff; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .confirm-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+    }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+    .chat-input-row input { flex: 1; padding: 9px 11px; font-size: 13px; }
+    .q-chip {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .q-chip:hover { background: var(--blue-soft); border-color: #93c5fd; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.22);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CampusFest Hyderabad — Growth Center (Challenge A)</h1>
+      <p>Attendee Acquisition Analytics, Threshold Simulator, Campaign &amp; Task Execution, and Grounded AI Copilot  •  Prepared by <strong>Sapavath Sravani</strong></p>
+    </div>
+    <div class="hdr-actions">
+      <span class="pill" id="hdr-status-pill">Mode: Original Dataset</span>
+      <button class="btn-outline btn-sm" onclick="resetAllData()">Reset to Original Dataset</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="dash" onclick="switchTab('dash')">1. Dashboard &amp; Diagnostics</button>
+      <button class="tab-btn" data-tab="sim" onclick="switchTab('sim')">2. SCALE / CHANGE / STOP &amp; Realloc</button>
+      <button class="tab-btn" data-tab="exec" onclick="switchTab('exec')">3. Campaigns &amp; Task Manager</button>
+      <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">4. Embedded AI Growth Copilot</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dash" class="tab-panel active">
+      <div class="card" style="margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <h3 style="margin:0;">Target Benchmark &amp; Guardrail Monitor (Hyderabad — 3,000 Daily Venue Safety Cap)</h3>
+          <div style="font-size:12px; color:var(--muted);">Compare current live performance against dataset Revised Plan (2,200) or Slide 1 Base (2,450) / Stretch (2,850) models.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:12px; font-weight:700;">Target Scenario:</label>
+          <select id="scenario-select" onchange="renderAll()">
+            <option value="revised">Revised Plan Target (2,200 Unique | ₹3.00L Cap)</option>
+            <option value="base" selected>Base Case Target (2,450 Unique | ₹3.00L Cap)</option>
+            <option value="stretch">Stretch Goal Target (2,850 Unique | ₹3.00L Cap)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-4" id="kpi-grid"></div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3>End-to-End Funnel (Reach &rarr; Impressions &rarr; Sessions &rarr; Reg Starts &rarr; Registrations &rarr; Unique Attendees)</h3>
+        <div class="funnel-row" id="funnel-cards"></div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card">
+          <h3>Campaign Funnel &amp; Unique Attendees vs. Registrations</h3>
+          <canvas id="funnelChart" height="145"></canvas>
+        </div>
+        <div class="card">
+          <h3>Campaign CAC (₹) &amp; Show-Up Rate (%)</h3>
+          <canvas id="cacChart" height="145"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Automated Performance Diagnosis &amp; Bottlenecks</h3>
+          <div id="diagnosis-list"></div>
+        </div>
+        <div class="card">
+          <h3>Dataset Nuances &amp; Evidence Guardrails</h3>
+          <div id="nuances-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATOR & THRESHOLDS -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Budget Reallocation &amp; Show-Up Rate Simulator (₹3,00,000 Revised Cap)</h2>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Test shifting spend from C02 Paid Social into high-efficiency C01 Campus Ambassadors, C05 Student Referrals, and C04 College Partnerships, plus model show-up sensitivity.</p>
+        <div class="sim-controls">
+          <div class="sim-box">
+            <label style="font-size:12px; font-weight:700; display:block;">Shift from C02 Paid Social (₹): <span id="shift-val">25,000</span></label>
+            <input type="range" id="shift-range" min="0" max="50000" step="5000" value="25000" style="width:100%; margin-top:6px;" oninput="updateSim()" />
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Split 50% to C01 Ambassadors, 30% to C05 Referrals, 20% to C04 College Partners.</div>
+          </div>
+          <div class="sim-box">
+            <label style="font-size:12px; font-weight:700; display:block;">Show-Up Rate Adjustment (pp): <span id="showup-adj-val">+3.0 pp</span></label>
+            <input type="range" id="showup-adj-range" min="-10" max="10" step="0.5" value="3" style="width:100%; margin-top:6px;" oninput="updateSim()" />
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">Models T-24h WhatsApp QR fast-lane reminders &amp; Squad-of-4 confirmation lift.</div>
+          </div>
+          <div class="sim-box" id="sim-output-box"></div>
+        </div>
+        <button class="btn-teal" onclick="applySimulationToLive()">Apply Simulated Spend to Live Campaigns</button>
+      </div>
+
+      <div class="card">
+        <h2>Pre-Committed SCALE / CHANGE / STOP Thresholds (Slide 3 Rules)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Initiative</th>
+                <th>Critical Variable &amp; Risk</th>
+                <th>SCALE Threshold</th>
+                <th>CHANGE / ITERATE Threshold</th>
+                <th>STOP / REALLOCATE Threshold</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>#1 Campus Ambassadors (C01)</strong></td>
+                <td>Active rep ratio; low-intent form spam</td>
+                <td><span class="badge b-good">&ge;18 confirmed regs/rep &amp; CAC &lt;₹95</span> &rarr; Unlock +₹10k Stretch pool</td>
+                <td><span class="badge b-warn">8–17 regs/rep or &gt;12% cancel</span> &rarr; 100% unique-scan gated payout</td>
+                <td><span class="badge b-bad">&lt;8 regs/rep by Wk 4</span> &rarr; Revoke stipend &amp; reassign to top reps</td>
+              </tr>
+              <tr>
+                <td><strong>#2 Squad-of-4 + QR Nudges (C05)</strong></td>
+                <td>Invite K-factor &amp; WhatsApp open rate</td>
+                <td><span class="badge b-good">K &ge;0.35 &amp; &gt;82% T-48h confirm</span> &rarr; Add +₹5k fast-track perks</td>
+                <td><span class="badge b-warn">K 0.15–0.34</span> &rarr; Switch to Squad-of-2 (Duo Pass) + auto-backfill</td>
+                <td><span class="badge b-bad">Opt-out &gt;5% or &lt;65% confirm</span> &rarr; Cut extra pings; keep T-6h QR only</td>
+              </tr>
+              <tr>
+                <td><strong>#3 Club Co-Hosted Tracks (C04/C07)</strong></td>
+                <td>Club promo execution; exam schedule clash</td>
+                <td><span class="badge b-good">&ge;50 confirmed regs/club</span> &rarr; Co-fund ₹5k Hyd shuttle</td>
+                <td><span class="badge b-warn">20–49 regs/club</span> &rarr; Merge tracks or open 30% seats to waitlist</td>
+                <td><span class="badge b-bad">&lt;20 regs by Wk 6</span> &rarr; Cancel dedicated slot &amp; shift ₹8k to C01</td>
+              </tr>
+              <tr>
+                <td><strong>#4 Nano-Creators &amp; SEO (C03/C06)</strong></td>
+                <td>Bio-link CTR &rarr; reg completion; vanity views</td>
+                <td><span class="badge b-good">Cost/Confirmed Reg &lt;₹140</span> &rarr; Boost top 3 reels with ₹5k</td>
+                <td><span class="badge b-warn">₹140–₹220/reg</span> &rarr; Swap hype for lineup/deadline urgency CTA</td>
+                <td><span class="badge b-bad">&gt;₹220/reg after ₹5k spend</span> &rarr; Stop creator spend; shift to SEO/C05</td>
+              </tr>
+              <tr>
+                <td><strong>#5 Paid Social Retargeting (C02)</strong></td>
+                <td>Abandoner recovery rate; rising CPM / cap</td>
+                <td><span class="badge b-good">Marginal CAC &lt;₹130 &amp; cap &lt;90%</span> &rarr; Hold ₹45k retargeting</td>
+                <td><span class="badge b-warn">CAC ₹130–₹180</span> &rarr; Narrow to brochure &amp; cart abandoners</td>
+                <td><span class="badge b-bad">CAC &gt;₹180 or Regs &ge;3,550</span> &rarr; Hard pause &amp; shift ₹25k to C01–C05</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CAMPAIGNS & TASK MANAGER -->
+    <section id="tab-exec" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Campaign Performance &amp; Live Data Editor (Changes Update All Charts &amp; KPIs)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Campaign</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Spend (₹)</th>
+                <th>Registrations</th>
+                <th>Unique Attendees</th>
+                <th>Admitted Scans</th>
+                <th>Show-Up %</th>
+                <th>CAC (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="campaign-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Action Items &amp; Execution Task Board (Persisted in Browser)</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <input type="text" id="new-task-title" placeholder="New action item / experiment..." style="min-width:260px; flex:1;" />
+          <select id="new-task-camp"></select>
+          <input type="text" id="new-task-owner" placeholder="Owner (e.g., Meera Iyer)" style="width:150px;" />
+          <input type="date" id="new-task-due" value="2026-12-15" />
+          <select id="new-task-status">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <button class="btn-blue" onclick="addTaskFromForm()">+ Add Task</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">Filter Tasks:</span>
+          <select id="task-filter-status" onchange="renderTasks()">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <select id="task-filter-owner" onchange="renderTasks()">
+            <option value="ALL">All Owners</option>
+            <option value="Meera Iyer">Meera Iyer</option>
+            <option value="Arjun Verma">Arjun Verma</option>
+            <option value="Nisha Rao">Nisha Rao</option>
+            <option value="Dev Malhotra">Dev Malhotra</option>
+          </select>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Action Item</th>
+                <th>Campaign</th>
+                <th>Owner</th>
+                <th>Due Date</th>
+                <th>Expected Impact</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="task-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EMBEDDED AI GROWTH COPILOT -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="chat-wrap">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <h2 style="margin:0;">AI Growth Analyst &amp; Copilot (Grounded on Live Campaign Data)</h2>
+            <button class="btn-teal btn-sm" onclick="runFullDemoWorkflow()">Run Full 4-Step Demo Workflow</button>
+          </div>
+          <div class="chat-log" id="chat-log"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Ask about campaign CAC, show-up rates, bottlenecks, follow-ups, or missing data..." onkeydown="if(event.key==='Enter') sendChat()" />
+            <button class="btn-blue" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Test Prompts (Metrics, Follow-Ups, Actions &amp; Uncertainty)</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">Click any prompt below to test how the copilot analyzes live numbers, proposes tasks with confirmation, or flags missing dataset fields:</p>
+          <button class="q-chip" onclick="askPreset('Compare CAC and show-up rate across all campaigns and identify the biggest bottleneck.')">1. Compare CAC &amp; show-up rates and find the biggest bottleneck</button>
+          <button class="q-chip" onclick="askPreset('What if we shift ₹25,000 from C02 Paid Social to C01 Campus Ambassadors?')">2. Follow-up what-if: Shift ₹25,000 from C02 to C01</button>
+          <button class="q-chip" onclick="askPreset('Create a task for Meera Iyer by 2026-12-06 to audit C01 ambassador unique gate check-ins.')">3. Propose an execution task (requires your confirmation)</button>
+          <button class="q-chip" onclick="askPreset('What is the average age of attendees and how much sponsorship cash was collected?')">4. Test missing data / uncertainty (what dataset cannot answer)</button>
+          <button class="q-chip" onclick="askPreset('Explain why total admitted check-ins (3,310) differ from unique attendees (2,090).')">5. Explain multi-day check-in scans vs. unique attendees</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BASELINE = {"eventName": "CampusFest 2025 (Hyderabad Growth Model)", "city": "Hyderabad", "revisedBudgetCap": 300000, "historicalSpend": 274000, "revisedVisitorGoal": 2200, "baseVisitorGoal": 2450, "stretchVisitorGoal": 2850, "venueSafetyCap": 3000, "totalReach": 668711, "totalImpressions": 1032918, "totalClicks": 32188, "totalSessions": 24736, "totalRegStarts": 5574, "totalRegistrations": 2840, "uniqueAttendees": 2090, "totalAdmittedScans": 3310, "totalCheckinRows": 3390, "regHistoryLatest": {"confirmed": 2540, "cancelled": 183, "waitlisted": 88, "interested": 29}, "regHistoryEvents": {"interested": 2842, "confirmed": 2761, "cancelled": 219, "waitlisted": 89}};
+    const INITIAL_CAMPAIGNS = [{"id": "C01", "name": "Campus Ambassadors", "channel": "ambassadors", "owner": "Meera Iyer", "audience": "Students hearing about the event through peer representatives", "spend": 42000, "reach": 90171, "impressions": 138349, "clicks": 4918, "sessions": 3724, "regStarts": 981, "registrations": 520, "uniqueAttendees": 390, "admittedScans": 641, "cac": 107.69, "showUpPct": 75.0, "status": "Active", "initiative": "#1 Campus Ambassador Pods"}, {"id": "C02", "name": "Paid Social", "channel": "paid_social", "owner": "Arjun Verma", "audience": "Students discovering the event through paid social content", "spend": 93000, "reach": 200922, "impressions": 325693, "clicks": 6867, "sessions": 5282, "regStarts": 1145, "registrations": 680, "uniqueAttendees": 340, "admittedScans": 537, "cac": 273.53, "showUpPct": 50.0, "status": "Active", "initiative": "Paid Social Retargeting (Cut from \u20b993k)"}, {"id": "C03", "name": "Creator Partners", "channel": "creators", "owner": "Nisha Rao", "audience": "Students engaging with creator-led event content", "spend": 59000, "reach": 142321, "impressions": 212149, "clicks": 5336, "sessions": 4118, "regStarts": 733, "registrations": 350, "uniqueAttendees": 175, "admittedScans": 282, "cac": 337.14, "showUpPct": 50.0, "status": "Active", "initiative": "Nano-Creator Reels (Re-scoped from Broad Creators)"}, {"id": "C04", "name": "College Partnerships", "channel": "college_partners", "owner": "Meera Iyer", "audience": "College clubs and groups exploring participation together", "spend": 31000, "reach": 98433, "impressions": 150205, "clicks": 6736, "sessions": 5246, "regStarts": 841, "registrations": 450, "uniqueAttendees": 385, "admittedScans": 631, "cac": 80.52, "showUpPct": 85.6, "status": "Active", "initiative": "Dept. & Club Co-Hosted Tracks"}, {"id": "C05", "name": "Student Referrals", "channel": "referrals", "owner": "Dev Malhotra", "audience": "Friends invited by already interested students", "spend": 19000, "reach": 48915, "impressions": 72438, "clicks": 3453, "sessions": 2575, "regStarts": 679, "registrations": 350, "uniqueAttendees": 275, "admittedScans": 457, "cac": 69.09, "showUpPct": 78.6, "status": "Active", "initiative": "#2 Squad-of-4 Referral + WhatsApp QR"}, {"id": "C06", "name": "Organic Search", "channel": "organic", "owner": "Arjun Verma", "audience": "People actively searching for event information", "spend": 14000, "reach": 45091, "impressions": 68402, "clicks": 2404, "sessions": 1893, "regStarts": 714, "registrations": 290, "uniqueAttendees": 215, "admittedScans": 332, "cac": 65.12, "showUpPct": 74.1, "status": "Active", "initiative": "Organic Search & Event Hub"}, {"id": "C07", "name": "Community Groups", "channel": "community", "owner": "Nisha Rao", "audience": "Members of student interest and community groups", "spend": 16000, "reach": 42858, "impressions": 65682, "clicks": 2474, "sessions": 1898, "regStarts": 481, "registrations": 200, "uniqueAttendees": 165, "admittedScans": 260, "cac": 96.97, "showUpPct": 82.5, "status": "Active", "initiative": "Community & Interest Groups"}];
+    const INITIAL_TASKS = [{"id": "T-101", "title": "Switch C01 Ambassador payouts to unique gate-scan verification", "campaignId": "C01", "owner": "Meera Iyer", "dueDate": "2026-12-05", "status": "In Progress", "expectedLift": "+180 Base / +310 Stretch"}, {"id": "T-102", "title": "Launch Squad-of-4 referral pass & T-24h WhatsApp QR fast-lane test", "campaignId": "C05", "owner": "Dev Malhotra", "dueDate": "2026-12-08", "status": "In Progress", "expectedLift": "+110 Base / +240 Stretch"}, {"id": "T-103", "title": "Trim C02 Paid Social spend from \u20b993,000 to \u20b945,000 retargeting cap", "campaignId": "C02", "owner": "Arjun Verma", "dueDate": "2026-12-03", "status": "Pending", "expectedLift": "Frees \u20b948,000 budget"}, {"id": "T-104", "title": "Sign 3 pilot Hyderabad college club MOUs with dedicated UTM codes", "campaignId": "C04", "owner": "Meera Iyer", "dueDate": "2026-12-10", "status": "Pending", "expectedLift": "+60 Base / +150 Stretch"}, {"id": "T-105", "title": "Cap C03 creator contracts at <15 reg-starts/7d stop threshold", "campaignId": "C03", "owner": "Nisha Rao", "dueDate": "2026-12-12", "status": "Completed", "expectedLift": "+10 Base / +60 Stretch"}];
+
+    const STORAGE_KEY_CAMPS = "risa_growth_center_camps_v1";
+    const STORAGE_KEY_TASKS = "risa_growth_center_tasks_v1";
+
+    let campaigns = loadCampaigns();
+    let tasks = loadTasks();
+    let pendingTaskProposal = null;
+    let lastTopic = null;
+    let funnelChartInstance = null;
+    let cacChartInstance = null;
+
+    function loadCampaigns() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CAMPS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_CAMPAIGNS));
+    }
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TASKS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_TASKS));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CAMPS, JSON.stringify(campaigns));
+        localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+      } catch (e) {}
+      checkIfModified();
+    }
+
+    function checkIfModified() {
+      const isMod = JSON.stringify(campaigns) !== JSON.stringify(INITIAL_CAMPAIGNS) ||
+                    JSON.stringify(tasks) !== JSON.stringify(INITIAL_TASKS);
+      const pill = document.getElementById("hdr-status-pill");
+      pill.textContent = isMod ? "Mode: Modified & Saved Locally" : "Mode: Original Dataset";
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY_CAMPS);
+      localStorage.removeItem(STORAGE_KEY_TASKS);
+      campaigns = JSON.parse(JSON.stringify(INITIAL_CAMPAIGNS));
+      tasks = JSON.parse(JSON.stringify(INITIAL_TASKS));
+      pendingTaskProposal = null;
+      renderAll();
+      showToast("Reset to original Attendee Dataset.xlsx baseline.");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+      if (tabName === "dash") renderCharts();
+    }
+
+    function getMetrics() {
+      const totalSpend = campaigns.reduce((s, c) => s + Number(c.spend || 0), 0);
+      const totalReach = campaigns.reduce((s, c) => s + Number(c.reach || 0), 0);
+      const totalImpr = campaigns.reduce((s, c) => s + Number(c.impressions || 0), 0);
+      const totalClicks = campaigns.reduce((s, c) => s + Number(c.clicks || 0), 0);
+      const totalSessions = campaigns.reduce((s, c) => s + Number(c.sessions || 0), 0);
+      const totalRegStarts = campaigns.reduce((s, c) => s + Number(c.regStarts || 0), 0);
+      const totalRegs = campaigns.reduce((s, c) => s + Number(c.registrations || 0), 0);
+      const uniqueAtt = campaigns.reduce((s, c) => s + Number(c.uniqueAttendees || 0), 0);
+      const admittedScans = campaigns.reduce((s, c) => s + Number(c.admittedScans || 0), 0);
+      const blendedCac = uniqueAtt > 0 ? totalSpend / uniqueAtt : 0;
+      const showUpPct = totalRegs > 0 ? (uniqueAtt / totalRegs) * 100 : 0;
+      return {
+        totalSpend, totalReach, totalImpr, totalClicks, totalSessions,
+        totalRegStarts, totalRegs, uniqueAtt, admittedScans, blendedCac, showUpPct
+      };
+    }
+
+    function getScenarioGoal() {
+      const mode = document.getElementById("scenario-select")?.value || "base";
+      if (mode === "revised") return { name: "Revised Plan", target: BASELINE.revisedVisitorGoal, cap: BASELINE.revisedBudgetCap };
+      if (mode === "stretch") return { name: "Stretch Goal", target: BASELINE.stretchVisitorGoal, cap: BASELINE.revisedBudgetCap };
+      return { name: "Base Case", target: BASELINE.baseVisitorGoal, cap: BASELINE.revisedBudgetCap };
+    }
+
+    function renderKPIs() {
+      const m = getMetrics();
+      const g = getScenarioGoal();
+      const capPct = Math.min(100, (m.uniqueAtt / BASELINE.venueSafetyCap) * 100);
+      const budgetPct = Math.min(100, (m.totalSpend / g.cap) * 100);
+      const gapToTarget = m.uniqueAtt - g.target;
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Unique Verified Attendees</div>
+          <div class="kpi-val">${m.uniqueAtt.toLocaleString()} <span style="font-size:13px; color:${gapToTarget >= 0 ? 'var(--teal)' : 'var(--amber)'};">(${gapToTarget >= 0 ? '+' : ''}${gapToTarget} vs ${g.name} ${g.target.toLocaleString()})</span></div>
+          <div class="kpi-sub">Admitted scans: ${m.admittedScans.toLocaleString()} (${(m.admittedScans / Math.max(1, m.uniqueAtt)).toFixed(2)}&times;/person)</div>
+          <div class="bar-track"><div class="bar-fill ${capPct > 95 ? 'danger' : ''}" style="width:${capPct.toFixed(1)}%"></div></div>
+          <div class="kpi-sub" style="margin-top:4px;">Venue Safety Cap: ${capPct.toFixed(1)}% of ${BASELINE.venueSafetyCap.toLocaleString()}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">North-Star Show-Up Rate</div>
+          <div class="kpi-val">${m.showUpPct.toFixed(1)}%</div>
+          <div class="kpi-sub">${m.uniqueAtt.toLocaleString()} unique check-ins / ${m.totalRegs.toLocaleString()} registrations (${Math.max(0, m.totalRegs - m.uniqueAtt).toLocaleString()} unverified/no-shows)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Marketing Spend vs. ₹3.00L Cap</div>
+          <div class="kpi-val">₹${m.totalSpend.toLocaleString()}</div>
+          <div class="kpi-sub">Remaining cap: ₹${(g.cap - m.totalSpend).toLocaleString()}</div>
+          <div class="bar-track"><div class="bar-fill ${budgetPct > 100 ? 'danger' : (budgetPct > 90 ? 'warn' : '')}" style="width:${budgetPct.toFixed(1)}%"></div></div>
+          <div class="kpi-sub" style="margin-top:4px;">Budget utilization: ${budgetPct.toFixed(1)}% of ₹${g.cap.toLocaleString()}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Blended CAC (Per Unique Attendee)</div>
+          <div class="kpi-val">₹${m.blendedCac.toFixed(2)}</div>
+          <div class="kpi-sub">Historical baseline: ₹131.10  •  Stretch model: ₹105.26</div>
+        </div>
+      `;
+    }
+
+    function renderFunnelCards() {
+      const m = getMetrics();
+      const steps = [
+        { lbl: "Reported Reach", val: m.totalReach, conv: "Top of funnel" },
+        { lbl: "Impressions", val: m.totalImpr, conv: `${((m.totalImpr / Math.max(1, m.totalReach))).toFixed(2)} freq` },
+        { lbl: "Landing Sessions", val: m.totalSessions, conv: `${((m.totalSessions / Math.max(1, m.totalReach)) * 100).toFixed(2)}% of reach` },
+        { lbl: "Reg Starts", val: m.totalRegStarts, conv: `${((m.totalRegStarts / Math.max(1, m.totalSessions)) * 100).toFixed(1)}% of sess.` },
+        { lbl: "Registrations", val: m.totalRegs, conv: `${((m.totalRegs / Math.max(1, m.totalRegStarts)) * 100).toFixed(1)}% start&rarr;reg` },
+        { lbl: "Unique Attendees", val: m.uniqueAtt, conv: `${m.showUpPct.toFixed(1)}% show-up` }
+      ];
+      document.getElementById("funnel-cards").innerHTML = steps.map(s => `
+        <div class="f-step">
+          <div class="lbl">${s.lbl}</div>
+          <div class="num">${Number(s.val).toLocaleString()}</div>
+          <div class="conv">${s.conv}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCharts() {
+      const labels = campaigns.map(c => `${c.id} ${c.name.split(" ")[0]}`);
+      const regs = campaigns.map(c => Number(c.registrations || 0));
+      const atts = campaigns.map(c => Number(c.uniqueAttendees || 0));
+      const cacs = campaigns.map(c => c.uniqueAttendees > 0 ? +(c.spend / c.uniqueAttendees).toFixed(1) : 0);
+      const showUps = campaigns.map(c => c.registrations > 0 ? +((c.uniqueAttendees / c.registrations) * 100).toFixed(1) : 0);
+
+      const fCtx = document.getElementById("funnelChart").getContext("2d");
+      if (funnelChartInstance) funnelChartInstance.destroy();
+      funnelChartInstance = new Chart(fCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Registrations", data: regs, backgroundColor: "#93c5fd" },
+            { label: "Unique Attendees", data: atts, backgroundColor: "#0d9488" }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "top" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const cCtx = document.getElementById("cacChart").getContext("2d");
+      if (cacChartInstance) cacChartInstance.destroy();
+      cacChartInstance = new Chart(cCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "CAC (₹)", data: cacs, backgroundColor: "#1c3158", yAxisID: "y" },
+            { label: "Show-Up %", data: showUps, type: "line", borderColor: "#0d9488", backgroundColor: "#0d9488", yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "top" } },
+          scales: {
+            y: { beginAtZero: true, position: "left", title: { display: true, text: "CAC (₹)" } },
+            y1: { beginAtZero: true, max: 100, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Show-Up %" } }
+          }
+        }
+      });
+    }
+
+    function renderDiagnosis() {
+      const sortedByCac = [...campaigns].filter(c => c.uniqueAttendees > 0).sort((a, b) => (a.spend / a.uniqueAttendees) - (b.spend / b.uniqueAttendees));
+      const best = sortedByCac[0];
+      const worst = sortedByCac[sortedByCac.length - 1];
+      const m = getMetrics();
+
+      document.getElementById("diagnosis-list").innerHTML = `
+        <div class="diag-item good"><strong>Top CAC Efficiency:</strong> ${best.id} ${best.name} achieves ₹${(best.spend / best.uniqueAttendees).toFixed(1)} CAC (${best.uniqueAttendees} unique attendees, ${(best.uniqueAttendees / Math.max(1, best.registrations) * 100).toFixed(1)}% show-up).</div>
+        <div class="diag-item bad"><strong>High-Cost / Low Show-Up Bottleneck:</strong> ${worst.id} ${worst.name} costs ₹${(worst.spend / worst.uniqueAttendees).toFixed(1)} per unique attendee with a ${(worst.uniqueAttendees / Math.max(1, worst.registrations) * 100).toFixed(1)}% show-up rate—prime target for budget reallocation.</div>
+        <div class="diag-item warn"><strong>Registration-to-Attendance Gap:</strong> Across the funnel, ${Math.max(0, m.totalRegs - m.uniqueAtt).toLocaleString()} of ${m.totalRegs.toLocaleString()} registrations (${(100 - m.showUpPct).toFixed(1)}%) did not convert into unique verified check-ins.</div>
+      `;
+
+      document.getElementById("nuances-list").innerHTML = `
+        <div class="diag-item"><strong>Multi-Day Scans vs. Unique People:</strong> Check-ins contain 3,390 rows (3,310 admitted, 50 denied, 30 pending) across 2,090 unique <code>person_id</code>s (~1.58 scans/person). Gate rewards must use unique first-time check-ins.</div>
+        <div class="diag-item"><strong>Registration History Statuses:</strong> Across 2,840 registrations, latest statuses show 2,540 confirmed, 183 cancelled (219 total cancellation events), 88 waitlisted (89 waitlist events), and 29 interested.</div>
+        <div class="diag-item"><strong>Missing Fields Handled Honestly:</strong> The dataset does not record attendee age/gender, ticket revenue, or sponsorship cash collected—so the AI Copilot flags missing data rather than guessing.</div>
+      `;
+    }
+
+    function updateSim() {
+      const shift = Number(document.getElementById("shift-range").value || 0);
+      const showUpAdj = Number(document.getElementById("showup-adj-range").value || 0);
+      document.getElementById("shift-val").textContent = shift.toLocaleString();
+      document.getElementById("showup-adj-val").textContent = `${showUpAdj >= 0 ? "+" : ""}${showUpAdj.toFixed(1)} pp`;
+
+      const m = getMetrics();
+      // Approximate marginal gain from shifting spend from C02 (~₹273.5/att) to blended #1/#2/#3 (~₹88/att)
+      const netAttGain = Math.round((shift * 0.5 / 107.7) + (shift * 0.3 / 69.1) + (shift * 0.2 / 80.5) - (shift / 273.5));
+      const newShowUp = Math.min(95, Math.max(30, m.showUpPct + showUpAdj));
+      const estUniqueFromShowUp = Math.round(m.totalRegs * (newShowUp / 100));
+      const projectedUnique = Math.min(BASELINE.venueSafetyCap, Math.max(0, estUniqueFromShowUp + Math.round(netAttGain * 0.35)));
+      const projectedCac = projectedUnique > 0 ? m.totalSpend / projectedUnique : 0;
+
+      document.getElementById("sim-output-box").innerHTML = `
+        <div style="font-size:11.5px; font-weight:700; color:var(--navy);">Simulated Outcome</div>
+        <div style="font-size:18px; font-weight:800; color:var(--teal); margin:4px 0;">${projectedUnique.toLocaleString()} Unique Attendees</div>
+        <div style="font-size:11.5px; color:var(--muted);">Projected Show-Up: <strong>${newShowUp.toFixed(1)}%</strong>  •  Est. CAC: <strong>₹${projectedCac.toFixed(1)}</strong></div>
+        <div style="font-size:11px; color:${projectedUnique >= BASELINE.venueSafetyCap ? 'var(--red)' : 'var(--muted)'}; margin-top:3px;">${projectedUnique >= BASELINE.venueSafetyCap ? "Alert: Capped at 3,000 venue safety limit!" : "Within 3,000 daily venue safety cap."}</div>
+      `;
+    }
+
+    function applySimulationToLive() {
+      const shift = Number(document.getElementById("shift-range").value || 0);
+      const c02 = campaigns.find(c => c.id === "C02");
+      const c01 = campaigns.find(c => c.id === "C01");
+      const c05 = campaigns.find(c => c.id === "C05");
+      const c04 = campaigns.find(c => c.id === "C04");
+      if (!c02 || c02.spend < shift) {
+        showToast("Shift exceeds current C02 Paid Social spend.");
+        return;
+      }
+      const add01 = Math.round(shift * 0.5);
+      const add05 = Math.round(shift * 0.3);
+      const add04 = shift - add01 - add05;
+
+      c02.spend = Number(c02.spend) - shift;
+      c01.spend = Number(c01.spend) + add01;
+      c05.spend = Number(c05.spend) + add05;
+      c04.spend = Number(c04.spend) + add04;
+
+      // Estimated incremental unique attendees from reallocated spend
+      const gain01 = Math.round(add01 / 107.7);
+      const gain05 = Math.round(add05 / 69.1);
+      const gain04 = Math.round(add04 / 80.5);
+      c01.uniqueAttendees = Number(c01.uniqueAttendees) + gain01;
+      c05.uniqueAttendees = Number(c05.uniqueAttendees) + gain05;
+      c04.uniqueAttendees = Number(c04.uniqueAttendees) + gain04;
+      c01.registrations = Math.max(c01.uniqueAttendees, Number(c01.registrations) + Math.round(gain01 * 1.25));
+      c05.registrations = Math.max(c05.uniqueAttendees, Number(c05.registrations) + Math.round(gain05 * 1.2));
+      c04.registrations = Math.max(c04.uniqueAttendees, Number(c04.registrations) + Math.round(gain04 * 1.15));
+
+      saveState();
+      renderAll();
+      showToast(`Applied ₹${shift.toLocaleString()} reallocation from C02 to C01/C05/C04.`);
+    }
+
+    function renderCampaignTable() {
+      const tbody = document.getElementById("campaign-tbody");
+      tbody.innerHTML = campaigns.map((c, idx) => {
+        const cac = c.uniqueAttendees > 0 ? (c.spend / c.uniqueAttendees).toFixed(1) : "—";
+        const su = c.registrations > 0 ? ((c.uniqueAttendees / c.registrations) * 100).toFixed(1) + "%" : "—";
+        return `
+          <tr>
+            <td><strong>${c.id}</strong> ${c.name}<br><span style="font-size:11px; color:var(--muted);">${c.initiative}</span></td>
+            <td>${c.owner}</td>
+            <td>
+              <select onchange="editCampaignField(${idx}, 'status', this.value)">
+                <option value="Active" ${c.status === "Active" ? "selected" : ""}>Active</option>
+                <option value="Scaling" ${c.status === "Scaling" ? "selected" : ""}>Scaling</option>
+                <option value="Capped / Retarget" ${c.status === "Capped / Retarget" ? "selected" : ""}>Capped / Retarget</option>
+                <option value="Paused" ${c.status === "Paused" ? "selected" : ""}>Paused</option>
+              </select>
+            </td>
+            <td><input class="num-in" type="number" min="0" step="500" value="${c.spend}" onchange="editCampaignField(${idx}, 'spend', Number(this.value))" /></td>
+            <td><input class="num-in" type="number" min="0" step="5" value="${c.registrations}" onchange="editCampaignField(${idx}, 'registrations', Number(this.value))" /></td>
+            <td><input class="num-in" type="number" min="0" step="5" value="${c.uniqueAttendees}" onchange="editCampaignField(${idx}, 'uniqueAttendees', Number(this.value))" /></td>
+            <td>${Number(c.admittedScans).toLocaleString()}</td>
+            <td><strong>${su}</strong></td>
+            <td><strong>${cac === "—" ? "—" : "₹" + cac}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const sel = document.getElementById("new-task-camp");
+      if (sel && sel.options.length === 0) {
+        sel.innerHTML = campaigns.map(c => `<option value="${c.id}">${c.id} — ${c.name}</option>`).join("");
+      }
+    }
+
+    function editCampaignField(idx, field, val) {
+      campaigns[idx][field] = val;
+      saveState();
+      renderKPIs();
+      renderFunnelCards();
+      renderCharts();
+      renderDiagnosis();
+      renderCampaignTable();
+      updateSim();
+      showToast(`Updated ${campaigns[idx].id} ${field} and recalculated metrics.`);
+    }
+
+    function addTaskFromForm() {
+      const title = document.getElementById("new-task-title").value.trim();
+      const campaignId = document.getElementById("new-task-camp").value;
+      const owner = document.getElementById("new-task-owner").value.trim() || "Meera Iyer";
+      const dueDate = document.getElementById("new-task-due").value || "2026-12-15";
+      const status = document.getElementById("new-task-status").value;
+      if (!title) {
+        showToast("Please enter a task title first.");
+        return;
+      }
+      tasks.unshift({
+        id: "T-" + Math.floor(200 + Math.random() * 799),
+        title, campaignId, owner, dueDate, status,
+        expectedLift: "Custom action item"
+      });
+      document.getElementById("new-task-title").value = "";
+      saveState();
+      renderTasks();
+      showToast("Added task to execution board.");
+    }
+
+    function updateTaskStatus(taskId, newStatus) {
+      const t = tasks.find(x => x.id === taskId);
+      if (t) {
+        t.status = newStatus;
+        saveState();
+        renderTasks();
+        showToast(`Task ${taskId} marked as ${newStatus}.`);
+      }
+    }
+
+    function deleteTask(taskId) {
+      tasks = tasks.filter(x => x.id !== taskId);
+      saveState();
+      renderTasks();
+      showToast(`Deleted task ${taskId}.`);
+    }
+
+    function renderTasks() {
+      const fStatus = document.getElementById("task-filter-status").value;
+      const fOwner = document.getElementById("task-filter-owner").value;
+      const filtered = tasks.filter(t => (fStatus === "ALL" || t.status === fStatus) && (fOwner === "ALL" || t.owner === fOwner));
+
+      document.getElementById("task-tbody").innerHTML = filtered.map(t => {
+        const camp = campaigns.find(c => c.id === t.campaignId);
+        const bClass = t.status === "Completed" ? "b-good" : (t.status === "In Progress" ? "b-info" : "b-warn");
+        return `
+          <tr>
+            <td><strong>${t.id}</strong></td>
+            <td>${t.title}</td>
+            <td>${t.campaignId} ${camp ? camp.name : ""}</td>
+            <td>${t.owner}</td>
+            <td>${t.dueDate}</td>
+            <td>${t.expectedLift}</td>
+            <td><span class="badge ${bClass}">${t.status}</span></td>
+            <td style="white-space:nowrap;">
+              <select onchange="updateTaskStatus('${t.id}', this.value)">
+                <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
+              </select>
+              <button class="btn-danger btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // AI Growth Copilot logic (grounded in live app state, supports follow-ups, task confirmation & honest missing data)
+    function appendMessage(role, htmlText, proposal = null) {
+      const log = document.getElementById("chat-log");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.innerHTML = htmlText;
+
+      if (proposal) {
+        const box = document.createElement("div");
+        box.className = "confirm-box";
+        box.innerHTML = `
+          <div><strong>Proposed Execution Task (Awaiting Confirmation):</strong></div>
+          <div>Title: <strong>${proposal.title}</strong></div>
+          <div>Campaign: <strong>${proposal.campaignId}</strong>  •  Owner: <strong>${proposal.owner}</strong>  •  Due: <strong>${proposal.dueDate}</strong></div>
+          <div style="margin-top:7px; display:flex; gap:7px;">
+            <button class="btn-teal btn-sm" onclick="confirmProposedTask()">Confirm &amp; Add Task</button>
+            <button class="btn-outline btn-sm" onclick="cancelProposedTask()">Dismiss</button>
+          </div>
+        `;
+        div.appendChild(box);
+      }
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function confirmProposedTask() {
+      if (!pendingTaskProposal) return;
+      tasks.unshift(pendingTaskProposal);
+      saveState();
+      renderTasks();
+      appendMessage("bot", `Confirmed and added task <strong>${pendingTaskProposal.id}</strong> ("${pendingTaskProposal.title}") assigned to <strong>${pendingTaskProposal.owner}</strong> (due ${pendingTaskProposal.dueDate}) in the Task Manager.`);
+      pendingTaskProposal = null;
+      showToast("Task confirmed & added to Execution Board.");
+    }
+
+    function cancelProposedTask() {
+      pendingTaskProposal = null;
+      appendMessage("bot", "Understood—task proposal dismissed. No changes were written to the Task Manager.");
+    }
+
+    function generateCopilotReply(rawQ) {
+      const q = rawQ.toLowerCase();
+      const m = getMetrics();
+      const withMetrics = campaigns.map(c => ({
+        ...c,
+        cac: c.uniqueAttendees > 0 ? c.spend / c.uniqueAttendees : Infinity,
+        showUp: c.registrations > 0 ? (c.uniqueAttendees / c.registrations) * 100 : 0
+      }));
+      const bestCac = [...withMetrics].sort((a, b) => a.cac - b.cac)[0];
+      const worstCac = [...withMetrics].sort((a, b) => b.cac - a.cac)[0];
+
+      // 1. Missing data / uncertainty check
+      if (q.includes("age") || q.includes("demographic") || q.includes("sponsorship") || q.includes("cash collected") || q.includes("revenue") || q.includes("cannot answer") || q.includes("missing")) {
+        return {
+          text: `<strong>Data Limitation &amp; Uncertainty Check:</strong><br>• The current Challenge A dataset (<code>Attendee Dataset.xlsx</code>) tracks marketing spend (₹${m.totalSpend.toLocaleString()}), reach, sessions, registrations (${m.totalRegs.toLocaleString()}), registration status history, and check-ins (${m.uniqueAtt.toLocaleString()} unique admitted out of ${m.admittedScans.toLocaleString()} admitted scans).<br>• It <strong>does not</strong> contain attendee demographics (such as age or degree year), ticket prices/revenue, or Challenge B sponsorship cash-collected figures.<br>• I will not estimate those unrecorded values—please supply or upload a separate sheet if you want them modeled.`
+        };
+      }
+
+      // 2. Task creation workflow with user confirmation
+      if (q.includes("create a task") || q.includes("add a task") || q.includes("task for") || q.includes("action item")) {
+        const ownerMatch = rawQ.match(/for\s+([A-Z][a-z]+\s+[A-Z][a-z]+)/);
+        const dateMatch = rawQ.match(/(\d{4}-\d{2}-\d{2})/);
+        const campMatch = rawQ.match(/(C0[1-7])/i);
+        const campId = campMatch ? campMatch[1].toUpperCase() : "C01";
+        const owner = ownerMatch ? ownerMatch[1] : "Meera Iyer";
+        const dueDate = dateMatch ? dateMatch[1] : "2026-12-06";
+        const proposal = {
+          id: "T-" + Math.floor(300 + Math.random() * 699),
+          title: rawQ.length > 90 ? rawQ.slice(0, 87) + "..." : rawQ,
+          campaignId: campId,
+          owner,
+          dueDate,
+          status: "Pending",
+          expectedLift: "Threshold guardrail follow-up"
+        };
+        pendingTaskProposal = proposal;
+        return {
+          text: `I have drafted a trackable task based on current campaign data (<strong>${campId}</strong> currently has ₹${campaigns.find(c=>c.id===campId).spend.toLocaleString()} spend and ${campaigns.find(c=>c.id===campId).uniqueAttendees} unique attendees). Please confirm below before I write it to your board:`,
+          proposal
+        };
+      }
+
+      // 3. Follow-up shift / reallocation question
+      if (q.includes("shift") || q.includes("reallocate") || (q.includes("what if") && lastTopic === "cac_compare")) {
+        const amtMatch = rawQ.match(/₹?\s*([\d,]+)/);
+        const shiftAmt = amtMatch ? Math.min(Number(amtMatch[1].replace(/,/g, "")), campaigns.find(c=>c.id==="C02").spend) : 25000;
+        const c02 = campaigns.find(c => c.id === "C02");
+        const c01 = campaigns.find(c => c.id === "C01");
+        const c02Cac = c02.uniqueAttendees > 0 ? c02.spend / c02.uniqueAttendees : 273.5;
+        const c01Cac = c01.uniqueAttendees > 0 ? c01.spend / c01.uniqueAttendees : 107.7;
+        const estAdded = Math.max(0, Math.round((shiftAmt / c01Cac) - (shiftAmt / c02Cac)));
+        lastTopic = "reallocation";
+        return {
+          text: `<strong>Follow-Up Reallocation Simulation (₹${shiftAmt.toLocaleString()} from C02 to C01):</strong><br>• Current C02 Paid Social CAC is <strong>₹${c02Cac.toFixed(1)}</strong> (${(c02.uniqueAttendees/Math.max(1,c02.registrations)*100).toFixed(1)}% show-up) vs. C01 Campus Ambassadors at <strong>₹${c01Cac.toFixed(1)}</strong> (${(c01.uniqueAttendees/Math.max(1,c01.registrations)*100).toFixed(1)}% show-up).<br>• Shifting ₹${shiftAmt.toLocaleString()} leaves total spend unchanged at <strong>₹${m.totalSpend.toLocaleString()}</strong> while adding an estimated <strong>+${estAdded}</strong> unique attendees (from ~${m.uniqueAtt.toLocaleString()} to ~${(m.uniqueAtt + estAdded).toLocaleString()}, within the 3,000 venue cap).<br>• You can test or apply this directly in Tab 2 (<em>SCALE / CHANGE / STOP &amp; Realloc</em>) or ask me to create an execution task.`
+        };
+      }
+
+      // 4. Multi-day check-ins vs unique attendees
+      if (q.includes("3,310") || q.includes("scan") || q.includes("check-in") || q.includes("unique")) {
+        return {
+          text: `<strong>Unique Attendees vs. Check-In Scans (Live Data):</strong><br>• Total admitted check-in rows: <strong>${m.admittedScans.toLocaleString()}</strong> across <strong>${m.uniqueAtt.toLocaleString()}</strong> unique attendees (~${(m.admittedScans / Math.max(1, m.uniqueAtt)).toFixed(2)} admitted scans per person).<br>• Because repeat multi-day scans inflate raw scan counts, Challenge A performance and ambassador incentives should measure <strong>unique first-time check-ins</strong> against the <strong>${m.totalRegs.toLocaleString()}</strong> total registrations (current show-up rate: <strong>${m.showUpPct.toFixed(1)}%</strong>).`
+        };
+      }
+
+      // 5. Default / campaign comparison & bottleneck diagnosis
+      lastTopic = "cac_compare";
+      const rowsSummary = withMetrics.map(c =>
+        `• <strong>${c.id} ${c.name}</strong>: Spend ₹${c.spend.toLocaleString()}, Regs ${c.registrations}, Unique Att. ${c.uniqueAttendees}, Show-Up ${c.showUp.toFixed(1)}%, CAC ₹${c.cac.toFixed(1)}`
+      ).join("<br>");
+
+      return {
+        text: `<strong>Live Campaign Diagnosis &amp; Bottleneck Analysis:</strong><br>• Blended CAC is <strong>₹${m.blendedCac.toFixed(2)}</strong> (₹${m.totalSpend.toLocaleString()} spend / ${m.uniqueAtt.toLocaleString()} unique attendees) with a <strong>${m.showUpPct.toFixed(1)}%</strong> show-up rate.<br>• <strong>Best CAC:</strong> ${bestCac.id} ${bestCac.name} (₹${bestCac.cac.toFixed(1)}). <strong>Worst CAC &amp; Bottleneck:</strong> ${worstCac.id} ${worstCac.name} (₹${worstCac.cac.toFixed(1)} CAC, ${worstCac.showUp.toFixed(1)}% show-up).<br>${rowsSummary}<br>• <em>Recommendation:</em> Cap C02 Paid Social to abandoner retargeting and reallocate budget to C01 Ambassadors, C05 Referrals, and C04 College Partnerships.`
+      };
+    }
+
+    function sendChat() {
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      appendMessage("user", text);
+      inp.value = "";
+      const reply = generateCopilotReply(text);
+      appendMessage("bot", reply.text, reply.proposal || null);
+    }
+
+    function askPreset(q) {
+      switchTab("ai");
+      document.getElementById("chat-input").value = q;
+      sendChat();
+    }
+
+    function runFullDemoWorkflow() {
+      switchTab("ai");
+      document.getElementById("chat-log").innerHTML = "";
+      const steps = [
+        "Compare CAC and show-up rate across all campaigns and identify the biggest bottleneck.",
+        "What if we shift ₹25,000 from C02 Paid Social to C01 Campus Ambassadors?",
+        "Create a task for Meera Iyer by 2026-12-06 to audit C01 ambassador unique gate check-ins.",
+        "What is the average age of attendees and how much sponsorship cash was collected?"
+      ];
+      steps.forEach((s, i) => {
+        setTimeout(() => {
+          appendMessage("user", s);
+          const r = generateCopilotReply(s);
+          appendMessage("bot", r.text, r.proposal || null);
+        }, i * 350);
+      });
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderFunnelCards();
+      renderCharts();
+      renderDiagnosis();
+      renderCampaignTable();
+      renderTasks();
+      updateSim();
+      checkIfModified();
+    }
+
+    // Seed initial copilot greeting
+    appendMessage("bot", "Hello! I am your <strong>Growth Copilot</strong> for CampusFest Hyderabad (Challenge A). Ask me about live campaign CAC, show-up rates, multi-day check-in scans, budget reallocations, or task creation—or click <strong>Run Full 4-Step Demo Workflow</strong> above.");
+    renderAll();
+  </script>
+</body>
+</html>
